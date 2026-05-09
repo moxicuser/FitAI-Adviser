@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitAI — Smart Exercise Adviser</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6ee;
+  --surface:#fff8f0;
+  --card:#ffffff;
+  --border:#e8ddd0;
+  --ink:#1c1410;
+  --muted:#8b7355;
+  --lose:#e85d26;
+  --lose-soft:#fff1eb;
+  --gain:#2d7a4f;
+  --gain-soft:#edf7f2;
+  --gold:#c8960c;
+  --gold-soft:#fef9e7;
+  --blue:#2563a8;
+  --blue-soft:#eff4fc;
+  --shadow:0 2px 16px rgba(100,60,20,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+
+/* HEADER */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2rem;background:var(--card);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 8px rgba(100,60,20,0.06);
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--ink)}
+.logo span{color:var(--lose)}
+.dev-badge{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:5px 14px;border-radius:20px}
+.dev-badge strong{color:var(--ink)}
+
+/* HERO */
+.hero{
+  text-align:center;padding:3.5rem 1.5rem 2.5rem;
+  background:linear-gradient(160deg,#fff8f0,#fdf0e4 60%,#fef6ee);
+  border-bottom:1px solid var(--border);
+}
+.hero-icon{font-size:3.2rem;margin-bottom:.75rem;display:block}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,7vw,4rem);font-weight:900;letter-spacing:-2px;line-height:1;margin-bottom:.75rem}
+.hero h1 em{color:var(--lose);font-style:normal}
+.hero p{color:var(--muted);font-size:15px;max-width:420px;margin:0 auto 2rem;line-height:1.7}
+.goal-tabs{display:inline-flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:50px;padding:5px;box-shadow:var(--shadow)}
+.gtab{padding:9px 24px;border-radius:50px;border:none;background:transparent;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.gtab.on{color:#fff}
+.gtab.lose.on{background:var(--lose)}
+.gtab.gain.on{background:var(--gain)}
+
+/* LAYOUT */
+.wrap{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.75rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1.25rem}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.5rem}
+.field label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:600;transition:.2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--lose);box-shadow:0 0 0 3px rgba(232,93,38,0.09)}
+
+/* BTN */
+.btn-main{width:100%;padding:15px;border-radius:14px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:.2s;box-shadow:0 4px 18px rgba(0,0,0,0.12)}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,0,0,0.16)}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.metric{border-radius:14px;padding:1.1rem;text-align:center;border:1.5px solid}
+.metric .val{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;line-height:1;margin-bottom:3px}
+.metric .lbl{font-size:11px;font-weight:600;letter-spacing:.5px}
+.m-red{background:var(--lose-soft);border-color:rgba(232,93,38,.2)}.m-red .val,.m-red .lbl{color:var(--lose)}
+.m-green{background:var(--gain-soft);border-color:rgba(45,122,79,.2)}.m-green .val,.m-green .lbl{color:var(--gain)}
+.m-gold{background:var(--gold-soft);border-color:rgba(200,150,12,.2)}.m-gold .val,.m-gold .lbl{color:var(--gold)}
+.m-blue{background:var(--blue-soft);border-color:rgba(37,99,168,.2)}.m-blue .val,.m-blue .lbl{color:var(--blue)}
+
+/* CAL HERO */
+.cal-hero{border-radius:18px;padding:2rem;text-align:center;margin-bottom:1.25rem;border:1.5px solid}
+.cal-hero .big{font-family:'Playfair Display',serif;font-size:4.5rem;font-weight:900;line-height:1}
+.cal-hero .unit{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--muted);margin-top:4px}
+.cal-hero .sub{font-size:13px;font-weight:600;margin-top:.75rem;color:var(--muted)}
+
+/* EXERCISE LIST */
+.ex-list{display:flex;flex-direction:column;gap:10px}
+.ex-item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.1rem 1.25rem;transition:.2s}
+.ex-item:hover{transform:translateX(5px);box-shadow:var(--shadow)}
+.ex-emoji{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0}
+.ex-info{flex:1}
+.ex-name{font-weight:800;font-size:15px;margin-bottom:3px}
+.ex-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.ex-right{text-align:right;flex-shrink:0}
+.ex-cal{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;line-height:1}
+.ex-cal-lbl{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+
+/* WEEKLY */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.day-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:.85rem .4rem;text-align:center;transition:.2s}
+.day-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.day-name{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+.day-emoji{font-size:1.5rem;margin-bottom:5px}
+.day-label{font-size:9.5px;font-weight:700;line-height:1.3}
+
+/* TIPS */
+.tips{display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:.9rem 1rem;border:1px solid var(--border);transition:.15s}
+.tip:hover{box-shadow:var(--shadow)}
+.tip-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.tip-text{font-size:13px;line-height:1.6;padding-top:6px}
+
+/* BMI */
+.bmi-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#60a5fa,#34d399,#fbbf24,#f87171,#c084fc);position:relative;margin:8px 0}
+.bmi-needle{position:absolute;top:-5px;width:5px;height:22px;background:var(--ink);border-radius:3px;transform:translateX(-50%);transition:left .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bmi-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:600}
+
+/* FOOTER */
+footer{background:var(--card);border-top:1px solid var(--border);padding:2.5rem 1rem;text-align:center}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;margin-bottom:.4rem}
+.footer-logo span{color:var(--lose)}
+.footer-name{font-size:14px;color:var(--muted);margin-bottom:.25rem}
+.footer-name strong{color:var(--ink);font-weight:800}
+.footer-copy{font-size:11px;color:var(--muted)}
+
+.hidden{display:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:fadeUp .4s ease both}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Fit<span>AI</span></div>
+  <div class="dev-badge">Built by <strong>KENESE Deo</strong></div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-icon">🏋️</span>
+  <h1>Smart <em>Fitness</em><br>Adviser</h1>
+  <p>Enter your body details and goal — I'll give you a personal exercise plan, daily calorie target and a full weekly schedule.</p>
+  <div class="goal-tabs">
+    <button class="gtab lose on" onclick="setGoal('lose',this)">🔥 Lose Weight</button>
+    <button class="gtab gain" onclick="setGoal('gain',this)">💪 Gain Weight</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- FORM -->
+  <div class="card">
+    <div class="card-title">👤 Your Details</div>
+    <div class="form-grid">
+      <div class="field"><label>Age (years)</label><input type="number" id="f-age" value="22" min="10" max="80"></div>
+      <div class="field"><label>Gender</label>
+        <select id="f-gender"><option value="m">♂ Male</option><option value="f">♀ Female</option></select>
+      </div>
+      <div class="field"><label>Current Weight (kg)</label><input type="number" id="f-weight" value="75" min="30" max="200"></div>
+      <div class="field"><label>Height (cm)</label><input type="number" id="f-height" value="170" min="100" max="220"></div>
+      <div class="field"><label>Activity Level</label>
+        <select id="f-activity">
+          <option value="1.2">🛋️ Sedentary — no exercise</option>
+          <option value="1.375">🚶 Light — 1–3 days/week</option>
+          <option value="1.55" selected>🏃 Moderate — 3–5 days/week</option>
+          <option value="1.725">⚡ Very active — 6–7 days/week</option>
+        </select>
+      </div>
+      <div class="field"><label>Target Weight (kg)</label><input type="number" id="f-target" value="65" min="30" max="200"></div>
+    </div>
+    <button class="btn-main" id="go-btn" onclick="analyse()" style="background:var(--lose);color:#fff">⚡ Analyse & Get My Plan</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden">
+
+    <div class="card animate">
+      <div class="card-title">📊 Body Analysis</div>
+      <div class="metrics" id="metrics-row"></div>
+      <div class="bmi-labels"><span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span></div>
+      <div class="bmi-track"><div class="bmi-needle" id="bmi-needle"></div></div>
+      <div style="margin-top:10px;font-size:13px;font-weight:700" id="bmi-status"></div>
+    </div>
+
+    <div class="cal-hero animate" id="cal-hero">
+      <div class="big" id="r-cal">—</div>
+      <div class="unit">CALORIES PER DAY</div>
+      <div class="sub" id="r-cal-sub"></div>
+    </div>
+
+    <div class="card animate">
+      <div class="card-title">🏆 Best Exercises For Your Goal</div>
+      <div class="ex-list" id="ex-list"></div>
+    </div>
+
+    <div class="card animate">
+      <div class="card-title">📅 Your 7-Day Weekly Plan</div>
+      <div class="week-grid" id="week-grid"></div>
+    </div>
+
+    <div class="card animate">
+      <div class="card-title">💡 Smart Tips To Reach Your Goal Faster</div>
+      <div class="tips" id="tips-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Fit<span>AI</span></div>
+  <div class="footer-name">Designed & Developed by <strong>KENESE Deo</strong></div>
+  <div class="footer-copy">© 2025 · AI-Powered Fitness Adviser · All rights reserved</div>
+</footer>
+
+<script>
+let goal='lose';
+
+function setGoal(g,btn){
+  goal=g;
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  const gb=document.getElementById('go-btn');
+  const w=+document.getElementById('f-weight').value;
+  gb.style.background=g==='lose'?'var(--lose)':'var(--gain)';
+  gb.textContent=g==='lose'?'⚡ Analyse & Get My Plan':'💪 Analyse & Get My Plan';
+  document.getElementById('f-target').value=g==='lose'?Math.max(30,w-10):w+8;
+  document.getElementById('results').classList.add('hidden');
+}
+
+function analyse(){
+  const age   =+document.getElementById('f-age').value;
+  const gender= document.getElementById('f-gender').value;
+  const weight=+document.getElementById('f-weight').value;
+  const height=+document.getElementById('f-height').value;
+  const act   =+document.getElementById('f-activity').value;
+  const target=+document.getElementById('f-target').value;
+
+  // BMR — Mifflin-St Jeor
+  const bmr=gender==='m'?10*weight+6.25*height-5*age+5:10*weight+6.25*height-5*age-161;
+  const tdee=Math.round(bmr*act);
+  const bmi=+(weight/((height/100)**2)).toFixed(1);
+  const bmiP=Math.min(93,Math.max(5,((bmi-10)/30)*100));
+  const weeks=Math.round(Math.abs(weight-target)/(goal==='lose'?0.5:0.25));
+  const calTarget=goal==='lose'?tdee-500:tdee+400;
+
+  // BMI status
+  let bmiTxt,bmiCol;
+  if(bmi<18.5){bmiTxt='⚠️ Underweight — focus on gaining healthy muscle mass';bmiCol='var(--blue)'}
+  else if(bmi<25){bmiTxt='✅ Normal weight — keep it up and stay consistent!';bmiCol='var(--gain)'}
+  else if(bmi<30){bmiTxt='⚠️ Overweight — your plan will make a real difference';bmiCol='var(--gold)'}
+  else{bmiTxt='🔴 Obese — every day on your plan counts';bmiCol='var(--lose)'}
+
+  document.getElementById('metrics-row').innerHTML=`
+    <div class="metric m-${goal==='lose'?'red':'green'}">
+      <div class="val">${bmi}</div><div class="lbl">BMI Score</div>
+    </div>
+    <div class="metric m-blue">
+      <div class="val">${tdee.toLocaleString()}</div><div class="lbl">Maintenance Cal/day</div>
+    </div>
+    <div class="metric m-gold">
+      <div class="val">${weeks}</div><div class="lbl">Est. Weeks to Goal</div>
+    </div>`;
+  document.getElementById('bmi-needle').style.left=bmiP+'%';
+  document.getElementById('bmi-status').innerHTML=`<span style="color:${bmiCol}">${bmiTxt}</span>`;
+
+  const ch=document.getElementById('cal-hero');
+  if(goal==='lose'){ch.style.background='linear-gradient(135deg,#fff5f2,#fff)';ch.style.borderColor='rgba(232,93,38,.25)';document.getElementById('r-cal').style.color='var(--lose)'}
+  else{ch.style.background='linear-gradient(135deg,#f0faf5,#fff)';ch.style.borderColor='rgba(45,122,79,.25)';document.getElementById('r-cal').style.color='var(--gain)'}
+  document.getElementById('r-cal').textContent=calTarget.toLocaleString();
+  document.getElementById('r-cal-sub').textContent=goal==='lose'
+    ?`${tdee-calTarget} calories below maintenance — healthy fat-loss deficit`
+    :`${calTarget-tdee} calories above maintenance — muscle-building surplus`;
+
+  const loseEx=[
+    {bg:'#fff0eb',col:'var(--lose)',e:'🏃',n:'Running / Jogging',cal:Math.round(weight*0.9),d:'Burns the most fat. Run 30–45 min at a comfortable pace, 4× per week.'},
+    {bg:'#fef9e7',col:'var(--gold)',e:'🚴',n:'Cycling',cal:Math.round(weight*0.65),d:'Easy on joints, great for long sessions. Outdoor or gym bike for 40 min.'},
+    {bg:'#eff4fc',col:'var(--blue)',e:'🏊',n:'Swimming',cal:Math.round(weight*0.8),d:'Full-body fat burner. 30 min of swimming = 1 hour of walking.'},
+    {bg:'#fff0eb',col:'var(--lose)',e:'⛹️',n:'Jump Rope',cal:Math.round(weight*0.95),d:'Cheap and extremely effective. 20 min burns as much as 30 min jogging.'},
+    {bg:'#edf7f2',col:'var(--gain)',e:'🧘',n:'Yoga & Stretching',cal:Math.round(weight*0.3),d:'Active recovery. Reduces stress and improves sleep — both help weight loss.'},
+  ];
+  const gainEx=[
+    {bg:'#edf7f2',col:'var(--gain)',e:'🏋️',n:'Weight Lifting',cal:Math.round(weight*0.4),d:'Core of muscle gain. Squats, bench press, deadlifts. 3 sets × 8–10 reps.'},
+    {bg:'#fff0eb',col:'var(--lose)',e:'💪',n:'Push-ups & Pull-ups',cal:Math.round(weight*0.35),d:'Build chest, arms and back. Zero equipment needed. 3 sets of 12–15 reps.'},
+    {bg:'#fef9e7',col:'var(--gold)',e:'🦵',n:'Squats & Lunges',cal:Math.round(weight*0.38),d:'Biggest muscles in the body — working them releases growth hormones.'},
+    {bg:'#eff4fc',col:'var(--blue)',e:'🧗',n:'Resistance Bands',cal:Math.round(weight*0.42),d:'Safe for beginners. Great for toning before moving to heavy weights.'},
+    {bg:'#edf7f2',col:'var(--gain)',e:'🤸',n:'Light Cardio (warmup)',cal:Math.round(weight*0.3),d:'10–15 min before lifting. Warms muscles, prevents injury, improves results.'},
+  ];
+  const exList=goal==='lose'?loseEx:gainEx;
+  document.getElementById('ex-list').innerHTML=exList.map(e=>`
+    <div class="ex-item">
+      <div class="ex-emoji" style="background:${e.bg}">${e.e}</div>
+      <div class="ex-info">
+        <div class="ex-name" style="color:${e.col}">${e.n}</div>
+        <div class="ex-desc">${e.d}</div>
+      </div>
+      <div class="ex-right">
+        <div class="ex-cal" style="color:${e.col}">${e.cal}</div>
+        <div class="ex-cal-lbl">cal / 30 min</div>
+      </div>
+    </div>`).join('');
+
+  const losePlan=[
+    {d:'MON',e:'🏃',l:'Running 30 min',c:'var(--lose)'},
+    {d:'TUE',e:'⛹️',l:'Jump Rope 20 min',c:'var(--lose)'},
+    {d:'WED',e:'🚴',l:'Cycling 40 min',c:'var(--gold)'},
+    {d:'THU',e:'🧘',l:'Yoga & Rest',c:'var(--muted)'},
+    {d:'FRI',e:'🏊',l:'Swimming 30 min',c:'var(--blue)'},
+    {d:'SAT',e:'🏃',l:'Run + Stretch',c:'var(--lose)'},
+    {d:'SUN',e:'😴',l:'Full Rest Day',c:'var(--muted)'},
+  ];
+  const gainPlan=[
+    {d:'MON',e:'🏋️',l:'Chest & Back',c:'var(--gain)'},
+    {d:'TUE',e:'🦵',l:'Legs & Glutes',c:'var(--gain)'},
+    {d:'WED',e:'😴',l:'Rest & Eat Well',c:'var(--muted)'},
+    {d:'THU',e:'💪',l:'Arms & Shoulders',c:'var(--gold)'},
+    {d:'FRI',e:'🏋️',l:'Full Body Lift',c:'var(--gain)'},
+    {d:'SAT',e:'🧗',l:'Resistance Bands',c:'var(--blue)'},
+    {d:'SUN',e:'🧘',l:'Stretch & Rest',c:'var(--muted)'},
+  ];
+  const plan=goal==='lose'?losePlan:gainPlan;
+  document.getElementById('week-grid').innerHTML=plan.map(d=>`
+    <div class="day-card">
+      <div class="day-name">${d.d}</div>
+      <div class="day-emoji">${d.e}</div>
+      <div class="day-label" style="color:${d.c}">${d.l}</div>
+    </div>`).join('');
+
+  const loseTips=[
+    {bg:'#eff4fc',col:'var(--blue)',e:'💧',t:'Drink 2–3 litres of water daily. Water boosts metabolism and reduces hunger naturally.'},
+    {bg:'#fff0eb',col:'var(--lose)',e:'🍽️',t:'Eat 4–5 small meals a day instead of 2 big ones. Keeps your metabolism running all day.'},
+    {bg:'#edf7f2',col:'var(--gain)',e:'🥗',t:'Fill half your plate with vegetables — low calorie but they keep you full for hours.'},
+    {bg:'#fef9e7',col:'var(--gold)',e:'😴',t:'Sleep 7–8 hours every night. Poor sleep increases ghrelin — the hunger hormone.'},
+    {bg:'#fff0eb',col:'var(--lose)',e:'🚶',t:'Walk 8,000+ steps daily even on rest days. Every step burns extra calories.'},
+  ];
+  const gainTips=[
+    {bg:'#edf7f2',col:'var(--gain)',e:'🍗',t:'Eat 1.6–2g of protein per kg of bodyweight daily. Protein is the building block of muscle.'},
+    {bg:'#fff0eb',col:'var(--lose)',e:'⏰',t:'Eat within 30 minutes after your workout — this is when muscles absorb nutrients best.'},
+    {bg:'#fef9e7',col:'var(--gold)',e:'🥚',t:'Eggs, chicken, beans, milk — include these at every meal for steady muscle growth.'},
+    {bg:'#eff4fc',col:'var(--blue)',e:'😴',t:'Sleep 8–9 hours every night. Muscles actually GROW during sleep, not during exercise!'},
+    {bg:'#edf7f2',col:'var(--gain)',e:'📈',t:'Increase your weights slightly every 1–2 weeks. This is called progressive overload — the #1 key to muscle gain.'},
+  ];
+  const tips=goal==='lose'?loseTips:gainTips;
+  document.getElementById('tips-list').innerHTML=tips.map(t=>`
+    <div class="tip">
+      <div class="tip-icon" style="background:${t.bg}">${t.e}</div>
+      <div class="tip-text">${t.t}</div>
+    </div>`).join('');
+
+  document.getElementById('results').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+document.getElementById('f-weight').addEventListener('input',()=>{
+  const w=+document.getElementById('f-weight').value;
+  document.getElementById('f-target').value=goal==='lose'?Math.max(30,w-10):w+8;
+});
+</script>
+</body>
+</html>
